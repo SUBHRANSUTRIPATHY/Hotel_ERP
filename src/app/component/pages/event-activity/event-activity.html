@@ -1,0 +1,306 @@
+<section class="events-page">
+  <div class="page-head">
+    <div>
+      <h1>Events &amp; Activities</h1>
+      <p>Manage club events, activities, and member registrations</p>
+    </div>
+
+    <div class="page-actions">
+      <button type="button" class="ghost-btn" (click)="openDialog('types')">Manage Types</button>
+      <button type="button" class="ghost-btn" (click)="openDialog('venues')">Manage Venues</button>
+      <button type="button" class="primary-btn" (click)="openDialog('create')">+ Create Event</button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span>Upcoming Events</span>
+      <strong>{{ upcomingEventsCount }}</strong>
+      <small>Next 30 days</small>
+    </article>
+    <article class="summary-card">
+      <span>Total Registrations</span>
+      <strong>{{ totalRegistrations }}</strong>
+      <small>All time</small>
+    </article>
+    <article class="summary-card">
+      <span>Weekly Activities</span>
+      <strong>{{ weeklyActivitiesCount }}</strong>
+      <small>Regular schedule</small>
+    </article>
+    <article class="summary-card">
+      <span>Revenue (Total)</span>
+      <strong>₹{{ totalRevenue | number }}</strong>
+      <small>From events</small>
+    </article>
+  </div>
+
+  <div class="tab-strip">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab.value"
+      (click)="setTab(tab.value)"
+    >
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'upcoming'">
+    <div class="panel-head">
+      <h2>Upcoming Events</h2>
+      <div class="panel-filters">
+        <label class="search-box">
+          <input type="search" [(ngModel)]="searchTerm" placeholder="Search events..." />
+        </label>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <article class="event-card" *ngFor="let event of pagedEvents">
+        <div class="card-top">
+          <div class="event-icon">📅</div>
+          <div class="event-title">
+            <h3>{{ event.name }}</h3>
+            <span class="pill">{{ event.type }}</span>
+          </div>
+          <button type="button" class="menu-btn" (click)="toggleRowMenu(event.id)">⋮</button>
+          <div class="row-menu" *ngIf="activeRowMenu === event.id">
+            <button type="button" (click)="duplicateEvent(event); activeRowMenu = null">Duplicate</button>
+            <button type="button" (click)="closeEvent(event); activeRowMenu = null">Close Event</button>
+          </div>
+        </div>
+
+        <ul class="event-meta">
+          <li>📆 {{ event.date }}</li>
+          <li>🕒 {{ event.time }}</li>
+          <li>📍 {{ event.venue }}</li>
+        </ul>
+
+        <div class="capacity-row">
+          <span>Capacity</span>
+          <strong>{{ event.booked }} / {{ event.capacity }}</strong>
+        </div>
+        <div class="progress-bar">
+          <i [style.width.%]="getCapacityRatio(event.booked, event.capacity)"></i>
+        </div>
+
+        <div class="card-footer">
+          <strong>₹{{ event.price | number }}</strong>
+          <span class="status-pill" [attr.data-status]="event.status === 'open' ? 'Open' : 'Closed'">
+            {{ event.status === 'open' ? 'Open' : 'Closed' }}
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <div class="table-footer">
+      <span>{{ rowsRangeLabel }}</span>
+      <div class="pager">
+        <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">‹</button>
+        <button type="button" class="page-active">{{ currentPage }}</button>
+        <button type="button" [disabled]="currentPage === totalPages" (click)="nextPage()">›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'activities'">
+    <div class="panel-head">
+      <h2>Regular Activities</h2>
+      <p>{{ activityMessage || 'Recurring schedules and club programs.' }}</p>
+    </div>
+
+    <div class="activity-list">
+      <article class="activity-card" *ngFor="let activity of activities">
+        <div>
+          <h3>{{ activity.title }}</h3>
+          <p>{{ activity.schedule }}</p>
+        </div>
+        <div>
+          <span class="pill">{{ activity.type }}</span>
+          <small>{{ activity.venue }}</small>
+        </div>
+        <div class="activity-right">
+          <strong>{{ activity.booked }} / {{ activity.capacity }}</strong>
+          <span class="status-pill" [attr.data-status]="activity.status === 'open' ? 'Open' : 'Closed'">
+            {{ activity.status === 'open' ? 'Open' : 'Closed' }}
+          </span>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'bookings'">
+    <div class="panel-head">
+      <h2>Bookings</h2>
+      <p>All event registrations and reservations.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Attendee</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of bookings">
+            <td>{{ booking.event }}</td>
+            <td>{{ booking.attendee }}</td>
+            <td>{{ booking.date }}</td>
+            <td>₹{{ booking.amount | number }}</td>
+            <td><span class="pill">{{ booking.status }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog" (click)="closeDialog()"></div>
+
+  <div class="modal-shell" *ngIf="activeDialog === 'types'">
+    <div class="modal-card small" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>Manage Event Types</h3>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="inline-form" [formGroup]="typeForm" (ngSubmit)="addEventType()">
+        <input formControlName="name" placeholder="e.g. Workshop, Party" />
+        <button type="submit" class="primary-btn">+</button>
+      </form>
+
+      <div class="mini-table">
+        <div class="mini-row head">
+          <span>Type Name</span>
+          <span>Status</span>
+        </div>
+        <div class="mini-row" *ngFor="let type of eventTypes">
+          <span>{{ type.name }}</span>
+          <span>{{ type.status }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog === 'venues'" (click)="closeDialog()"></div>
+
+  <div class="modal-shell" *ngIf="activeDialog === 'venues'">
+    <div class="modal-card small" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>Manage Venues</h3>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="venue-form" [formGroup]="venueForm" (ngSubmit)="addVenue()">
+        <input formControlName="name" placeholder="Venue name" />
+        <input formControlName="location" placeholder="Location" />
+        <div class="venue-add">
+          <input type="number" formControlName="capacity" placeholder="Capacity" />
+          <button type="submit" class="primary-btn">+</button>
+        </div>
+      </form>
+
+      <div class="mini-table">
+        <div class="mini-row head three">
+          <span>Venue</span>
+          <span>Location</span>
+          <span>Capacity</span>
+        </div>
+        <div class="mini-row three" *ngFor="let venue of venues">
+          <span>{{ venue.name }}</span>
+          <span>{{ venue.location }}</span>
+          <span>{{ venue.capacity }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog === 'create'" (click)="closeDialog()"></div>
+
+  <div class="modal-shell" *ngIf="activeDialog === 'create'">
+    <div class="modal-card large" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>Create New Event</h3>
+          <p>Fill in the details to create a new event.</p>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="modal-form" [formGroup]="eventForm" (ngSubmit)="createEvent()">
+        <label>
+          <span>Event Name *</span>
+          <input formControlName="name" placeholder="Enter event name" />
+        </label>
+
+        <div class="two-col">
+          <label>
+            <span>Event Type *</span>
+            <select formControlName="type">
+              <option value="">Select type</option>
+              <option *ngFor="let type of eventTypes" [value]="type.name">{{ type.name }}</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Venue *</span>
+            <select formControlName="venue">
+              <option value="">Select venue</option>
+              <option *ngFor="let venue of venues" [value]="venue.name">{{ venue.name }}</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>
+            <span>Event Date *</span>
+            <input type="date" formControlName="date" />
+          </label>
+
+          <label>
+            <span>Start Time *</span>
+            <input type="time" formControlName="time" />
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>
+            <span>Capacity *</span>
+            <input type="number" formControlName="capacity" placeholder="Max attendees" />
+          </label>
+
+          <label>
+            <span>Ticket Price (₹)</span>
+            <input type="number" formControlName="ticketPrice" placeholder="Price per person" />
+          </label>
+        </div>
+
+        <label>
+          <span>Description</span>
+          <textarea rows="4" formControlName="description" placeholder="Enter event description..."></textarea>
+        </label>
+
+        <div class="section-title">Organizer Information</div>
+
+        <label class="half">
+          <span>Organizer Name</span>
+          <input formControlName="organizer" placeholder="Event organizer" />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-btn">Create Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

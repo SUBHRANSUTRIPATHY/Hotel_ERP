@@ -1,0 +1,423 @@
+<div class="staff-page">
+  <section class="page-hero">
+    <div class="hero-copy">
+      <h1>Staff Management</h1>
+      <p>Manage employees, schedules, and payroll</p>
+    </div>
+
+    <button type="button" class="primary-action" (click)="openEmployeeDialog()">
+      <i class="fa fa-user-plus"></i>
+      <span>Add Employee</span>
+    </button>
+  </section>
+
+  <section class="stats-grid">
+    @for (card of summaryCards; track card.title) {
+      <article class="stat-card" [ngClass]="card.tone">
+        <div class="stat-copy">
+          <span>{{ card.title }}</span>
+          <strong>{{ card.value }}</strong>
+          <small>{{ card.note }}</small>
+        </div>
+        <div class="stat-icon">
+          <i class="fa" [ngClass]="card.tone === 'teal' ? 'fa-users' : card.tone === 'green' ? 'fa-briefcase' : 'fa-calendar-days'"></i>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="tabs-bar">
+    @for (tab of tabs; track tab.value) {
+      <button type="button" [class.active]="activeTab === tab.value" (click)="setTab(tab.value)">
+        {{ tab.label }}
+      </button>
+    }
+  </section>
+
+  @if (activeTab === 'employees') {
+    <section class="toolbar">
+      <label class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search employees..." />
+      </label>
+
+      <label class="filter-select">
+        <select [(ngModel)]="roleFilter" [ngModelOptions]="{ standalone: true }">
+          <option>All Roles</option>
+          @for (role of roleOptions; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-select">
+        <select [(ngModel)]="departmentFilter" [ngModelOptions]="{ standalone: true }">
+          <option>All Departments</option>
+          @for (department of departmentOptions; track department) {
+            <option [value]="department">{{ department }}</option>
+          }
+        </select>
+      </label>
+
+      <button type="button" class="outline-action">
+        <i class="fa fa-filter"></i>
+        <span>More Filters</span>
+      </button>
+    </section>
+
+    <section class="table-card">
+      <div class="table-responsive">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>ID</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Join Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of pagedEmployees; track employee.id) {
+              <tr>
+                <td>
+                  <div class="employee-cell">
+                    <strong>{{ employee.name }}</strong>
+                    <span>{{ employee.email }}</span>
+                  </div>
+                </td>
+                <td>{{ employee.id }}</td>
+                <td>{{ employee.role }}</td>
+                <td>{{ employee.department }}</td>
+                <td><span class="pill" [ngClass]="getEmployeeStatusClass(employee.status)">{{ employee.status }}</span></td>
+                <td>{{ employee.joinDate }}</td>
+                <td>
+                  <button type="button" class="ellipsis-button" aria-label="Employee actions">⋮</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>Showing 1 to {{ pagedEmployees.length }} of {{ filteredEmployees.length }} results</span>
+        <div class="pager">
+          <button type="button" (click)="goToPayrollPage(1)" disabled>&laquo;</button>
+          <button type="button" (click)="goToPayrollPage(1)" disabled>&lsaquo;</button>
+          <button type="button" class="active">1</button>
+          <button type="button" disabled>&rsaquo;</button>
+          <button type="button" disabled>&raquo;</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'shifts') {
+    <section class="table-card">
+      <div class="section-head">
+        <h2>Today's Shifts</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Shift</th>
+              <th>Department</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (employee of currentShifts; track employee.id) {
+              <tr>
+                <td>
+                  <div class="employee-cell">
+                    <strong>{{ employee.name }}</strong>
+                    <span>{{ employee.email }}</span>
+                  </div>
+                </td>
+                <td>{{ employee.shift }}</td>
+                <td>{{ employee.department }}</td>
+                <td><span class="pill active">Active</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'payroll') {
+    <section class="payroll-layout">
+      <div class="payroll-card">
+        <div class="section-head">
+          <div>
+            <h2>Process Payroll</h2>
+            <p>Create a new payroll record for an employee</p>
+          </div>
+        </div>
+
+        <form class="payroll-form" [formGroup]="payrollForm" (ngSubmit)="processPayroll()">
+          <label class="field">
+            <span>Select Employee</span>
+            <select formControlName="employee">
+              <option value="">Select staff member...</option>
+              @for (employee of employees; track employee.id) {
+                <option [value]="employee.name">{{ employee.name }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('payroll', 'employee') }}</small>
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Month</span>
+              <select formControlName="month">
+                <option value="">Select month</option>
+                @for (month of monthOptions; track month) {
+                  <option [value]="month">{{ month }}</option>
+                }
+              </select>
+              <small>{{ getErrorMessage('payroll', 'month') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Year</span>
+              <input type="number" formControlName="year" />
+              <small>{{ getErrorMessage('payroll', 'year') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Base Salary (Rs)</span>
+              <input type="number" formControlName="baseSalary" />
+              <small>{{ getErrorMessage('payroll', 'baseSalary') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Bonuses (Rs)</span>
+              <input type="number" formControlName="bonuses" />
+              <small>{{ getErrorMessage('payroll', 'bonuses') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Deductions (Rs)</span>
+              <input type="number" formControlName="deductions" />
+              <small>{{ getErrorMessage('payroll', 'deductions') }}</small>
+            </label>
+          </div>
+
+          <div class="payroll-summary">
+            <div>
+              <span>Base Salary:</span>
+              <strong>Rs {{ payrollForm.value.baseSalary ?? 0 }}</strong>
+            </div>
+            <div>
+              <span>Total Additions:</span>
+              <strong class="positive">+ Rs {{ payrollForm.value.bonuses ?? 0 }}</strong>
+            </div>
+            <div>
+              <span>Total Deductions:</span>
+              <strong class="negative">- Rs {{ payrollForm.value.deductions ?? 0 }}</strong>
+            </div>
+            <div>
+              <span>Net Payable:</span>
+              <strong>Rs {{ payrollSubtotal }}</strong>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Notes</span>
+            <input type="text" formControlName="notes" placeholder="Optional notes..." />
+            <small>{{ getErrorMessage('payroll', 'notes') }}</small>
+          </label>
+
+          <button type="submit" class="primary-action full-width">Process Payroll</button>
+          @if (payrollMessage) {
+            <p class="success-message">{{ payrollMessage }}</p>
+          }
+        </form>
+      </div>
+
+      <div class="payroll-history-card">
+        <div class="section-head">
+          <div>
+            <h2>Payroll History</h2>
+            <p>View past payroll records</p>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="staff-table payroll-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Period</th>
+                <th>Date Paid</th>
+                <th>Net Pay</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (record of payrollHistoryPaged; track record.employee + record.period) {
+                <tr>
+                  <td>{{ record.employee }}</td>
+                  <td>{{ record.period }}</td>
+                  <td>{{ record.datePaid }}</td>
+                  <td>Rs {{ record.netPay }}</td>
+                  <td><span class="payroll-pill" [ngClass]="record.status">{{ record.status }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Showing 1 to {{ payrollHistoryPaged.length }} of {{ payrollHistory.length }} results</span>
+          <div class="pager">
+            <button type="button" (click)="previousPayrollPage()" [disabled]="payrollPage === 1">&laquo;</button>
+            @for (page of payrollPages; track page) {
+              <button type="button" [class.active]="page === payrollPage" (click)="goToPayrollPage(page)">{{ page }}</button>
+            }
+            <button type="button" (click)="nextPayrollPage()" [disabled]="payrollPage === payrollTotalPages">&raquo;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (activeDialog === 'employee') {
+    <div class="modal-backdrop" (click)="closeDialog()"></div>
+    <section class="modal-shell staff-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Add New Employee</h2>
+          <p>Fill in the details to add a new staff member</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="modal-form" [formGroup]="employeeForm" (ngSubmit)="addEmployee()">
+        <h3 class="section-title">Personal Information</h3>
+        <div class="field-grid">
+          <label class="field">
+            <span>First Name</span>
+            <input type="text" formControlName="firstName" />
+            <small>{{ getErrorMessage('employee', 'firstName') }}</small>
+          </label>
+          <label class="field">
+            <span>Last Name</span>
+            <input type="text" formControlName="lastName" />
+            <small>{{ getErrorMessage('employee', 'lastName') }}</small>
+          </label>
+          <label class="field">
+            <span>Email Address</span>
+            <input type="email" formControlName="email" />
+            <small>{{ getErrorMessage('employee', 'email') }}</small>
+          </label>
+          <label class="field">
+            <span>Phone Number</span>
+            <input type="text" formControlName="phone" />
+            <small>{{ getErrorMessage('employee', 'phone') }}</small>
+          </label>
+          <label class="field">
+            <span>Date of Birth</span>
+            <input type="date" formControlName="dateOfBirth" />
+            <small>{{ getErrorMessage('employee', 'dateOfBirth') }}</small>
+          </label>
+          <label class="field">
+            <span>Gender</span>
+            <select formControlName="gender">
+              <option value="">Select gender</option>
+              @for (gender of genderOptions; track gender) {
+                <option [value]="gender">{{ gender }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('employee', 'gender') }}</small>
+          </label>
+        </div>
+
+        <h3 class="section-title">Employment Details</h3>
+        <div class="field-grid">
+          <label class="field">
+            <span>Employee ID</span>
+            <input type="text" formControlName="employeeId" />
+            <small>{{ getErrorMessage('employee', 'employeeId') }}</small>
+          </label>
+          <label class="field">
+            <span>Department</span>
+            <select formControlName="department">
+              <option value="">Select department</option>
+              @for (department of departmentOptions; track department) {
+                <option [value]="department">{{ department }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('employee', 'department') }}</small>
+          </label>
+          <label class="field">
+            <span>Job Role</span>
+            <select formControlName="jobRole">
+              <option value="">Select role</option>
+              @for (role of roleOptions; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('employee', 'jobRole') }}</small>
+          </label>
+          <label class="field">
+            <span>Employment Type</span>
+            <select formControlName="employmentType">
+              <option value="">Select type</option>
+              @for (type of employmentTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('employee', 'employmentType') }}</small>
+          </label>
+          <label class="field">
+            <span>Joining Date</span>
+            <input type="date" formControlName="joiningDate" />
+            <small>{{ getErrorMessage('employee', 'joiningDate') }}</small>
+          </label>
+          <label class="field">
+            <span>Default Shift</span>
+            <select formControlName="defaultShift">
+              <option value="">Select shift</option>
+              @for (shift of shiftOptions; track shift) {
+                <option [value]="shift">{{ shift }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('employee', 'defaultShift') }}</small>
+          </label>
+          <label class="field field-wide">
+            <span>Monthly Salary (Rs)</span>
+            <input type="number" formControlName="monthlySalary" />
+            <small>{{ getErrorMessage('employee', 'monthlySalary') }}</small>
+          </label>
+        </div>
+
+        <h3 class="section-title">Emergency Contact</h3>
+        <div class="field-grid">
+          <label class="field">
+            <span>Contact Name</span>
+            <input type="text" formControlName="emergencyName" />
+            <small>{{ getErrorMessage('employee', 'emergencyName') }}</small>
+          </label>
+          <label class="field">
+            <span>Contact Phone</span>
+            <input type="text" formControlName="emergencyPhone" />
+            <small>{{ getErrorMessage('employee', 'emergencyPhone') }}</small>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-action" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-action">Add Employee</button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

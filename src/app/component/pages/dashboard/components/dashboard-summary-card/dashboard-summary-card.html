@@ -1,0 +1,22 @@
+<div class="card summary-card" [ngClass]="tone">
+  <div class="card-body">
+    <div class="summary-head">
+      <p class="summary-label">{{ title }}</p>
+
+      <div class="summary-icon">
+        @if (emoji) {
+          <span class="summary-emoji">{{ emoji }}</span>
+        } @else {
+          <i [attr.data-feather]="icon"></i>
+        }
+      </div>
+    </div>
+
+    <h4 class="summary-value m-0">{{ value }}</h4>
+
+    <p class="summary-subtitle" [ngClass]="trend">
+      <span class="summary-trend-mark" [innerHTML]="trend === 'up' ? '&#8599;' : '&#8600;'"></span>
+      {{ subtitle }}
+    </p>
+  </div>
+</div>

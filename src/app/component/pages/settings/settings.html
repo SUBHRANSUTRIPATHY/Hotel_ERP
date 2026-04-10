@@ -1,0 +1,127 @@
+<section class="settings-page">
+  <div class="page-head">
+    <div>
+      <h1>Settings</h1>
+      <p>Manage your club settings and member configurations</p>
+    </div>
+  </div>
+
+  <div class="tab-strip">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab.value"
+      (click)="setTab(tab.value)"
+    >
+      <span>{{ tab.icon }}</span>
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <div class="highlights">
+    <article *ngFor="let item of highlights" class="highlight-card">
+      <strong>{{ item.title }}</strong>
+      <span>{{ item.value }}</span>
+      <small>{{ item.note }}</small>
+    </article>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'general'">
+    <div class="panel-head">
+      <div>
+        <h2>Club Information</h2>
+        <p>{{ settingsMessage || 'Update your club profile and core defaults.' }}</p>
+      </div>
+    </div>
+
+    <form class="settings-form" [formGroup]="generalForm" (ngSubmit)="saveGeneral()">
+      <div class="two-col">
+        <label>
+          <span>Club Name</span>
+          <input formControlName="clubName" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input formControlName="email" />
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label>
+          <span>Phone</span>
+          <input formControlName="phone" />
+        </label>
+
+        <label>
+          <span>Currency</span>
+          <select formControlName="currency">
+            <option *ngFor="let option of currencyOptions" [value]="option.label">{{ option.label }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label>
+          <span>Timezone</span>
+          <input formControlName="timezone" />
+        </label>
+
+        <label>
+          <span>Address</span>
+          <input formControlName="address" />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="ghost-btn">Cancel</button>
+        <button type="submit" class="primary-btn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'roles'">
+    <div class="panel-head">
+      <div>
+        <h2>Users & Roles</h2>
+        <p>Control who can access member, billing, and admin tools.</p>
+      </div>
+    </div>
+
+    <div class="list-grid">
+      <article class="list-card" *ngFor="let role of roles">
+        <strong>{{ role.name }}</strong>
+        <span>{{ role.permissions }}</span>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'billing'">
+    <div class="panel-head">
+      <div>
+        <h2>Billing</h2>
+        <p>Configure invoice and payment defaults.</p>
+      </div>
+    </div>
+
+    <ul class="bullet-list">
+      <li *ngFor="let item of billingPreferences">{{ item }}</li>
+    </ul>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'currency'">
+    <div class="panel-head">
+      <div>
+        <h2>Currency</h2>
+        <p>Primary currency and formatting preferences.</p>
+      </div>
+    </div>
+
+    <div class="currency-grid">
+      <article *ngFor="let currency of currencyOptions" class="currency-card">
+        <strong>{{ currency.label }}</strong>
+        <span>System display format</span>
+      </article>
+    </div>
+  </div>
+</section>

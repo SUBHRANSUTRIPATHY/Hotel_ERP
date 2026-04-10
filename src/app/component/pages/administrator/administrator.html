@@ -1,0 +1,180 @@
+<section class="admin-page">
+  <div class="page-head">
+    <div>
+      <h1>Administrator</h1>
+      <p>System configuration and management settings</p>
+    </div>
+  </div>
+
+  <div class="tab-strip">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab.value"
+      (click)="setTab(tab.value)"
+    >
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'hotel'">
+    <div class="panel-head">
+      <div>
+        <h2>Room Configuration</h2>
+        <p>{{ adminMessage || 'Manage available rooms, types, and pricing.' }}</p>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="primary-btn" (click)="openRoomDialog()">+ Add Room</button>
+      </div>
+    </div>
+
+    <div class="room-list-shell">
+      <div class="room-list-head">
+        <div>
+          <strong>Add New Room</strong>
+          <p>Register a new room in the system</p>
+        </div>
+        <button type="button" class="ghost-btn" (click)="openRoomDialog()">+ Add Room</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Room No.</th>
+              <th>Type</th>
+              <th>Floor</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let room of filteredRooms">
+              <td>{{ room.roomNo }}</td>
+              <td>{{ room.type }}</td>
+              <td>{{ room.floor }}</td>
+              <td>₹{{ room.price | number }}</td>
+              <td>
+                <span class="status-pill" [attr.data-status]="getStatusLabel(room.status)">
+                  {{ room.status }}
+                </span>
+              </td>
+              <td class="row-actions">
+                <button type="button" (click)="markRoomStatus(room, 'occupied')">Occupied</button>
+                <button type="button" (click)="markRoomStatus(room, 'maintenance')">Maintain</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'restaurant'">
+    <div class="panel-head">
+      <div>
+        <h2>Restaurant Management</h2>
+        <p>Menu items and operational controls.</p>
+      </div>
+    </div>
+
+    <div class="mini-grid">
+      <article class="mini-card" *ngFor="let item of restaurantItems">
+        <strong>{{ item.name }}</strong>
+        <span>{{ item.category }}</span>
+        <small>₹{{ item.price | number }} • {{ item.status }}</small>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'orders'">
+    <div class="panel-head">
+      <div>
+        <h2>Order History</h2>
+        <p>Recent cross-module orders and payments.</p>
+      </div>
+      <label class="search-box">
+        <input type="search" [(ngModel)]="searchTerm" placeholder="Search orders..." />
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Module</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders">
+            <td>{{ order.id }}</td>
+            <td>{{ order.module }}</td>
+            <td>{{ order.date }}</td>
+            <td>₹{{ order.amount | number }}</td>
+            <td><span class="status-pill">{{ order.status }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog" (click)="closeDialog()"></div>
+
+  <div class="modal-shell" *ngIf="activeDialog === 'room'">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>Add New Room</h3>
+          <p>Fill in the details to register a new room</p>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="modal-form" [formGroup]="roomForm" (ngSubmit)="saveRoom()">
+        <div class="two-col">
+          <label>
+            <span>Room No. *</span>
+            <input formControlName="roomNo" placeholder="Room number" />
+          </label>
+
+          <label>
+            <span>Type *</span>
+            <input formControlName="type" placeholder="Standard" />
+          </label>
+        </div>
+
+        <div class="two-col">
+          <label>
+            <span>Floor *</span>
+            <input type="number" formControlName="floor" />
+          </label>
+
+          <label>
+            <span>Price *</span>
+            <input type="number" formControlName="price" placeholder="₹2,000" />
+          </label>
+        </div>
+
+        <label>
+          <span>Status *</span>
+          <select formControlName="status">
+            <option value="available">available</option>
+            <option value="occupied">occupied</option>
+            <option value="maintenance">maintenance</option>
+          </select>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-btn">Add Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

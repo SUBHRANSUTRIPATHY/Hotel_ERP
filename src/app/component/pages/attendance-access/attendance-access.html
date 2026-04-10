@@ -1,0 +1,246 @@
+<div class="attendance-page">
+  <section class="page-hero">
+    <div class="hero-copy">
+      <h1>Attendance &amp; Access</h1>
+      <p>Monitor check-ins, access points, and security alerts</p>
+    </div>
+
+    <button type="button" class="primary-action" (click)="openManualDialog('check-in')">
+      <i class="fa fa-fingerprint"></i>
+      <span>Manual Check-In</span>
+    </button>
+  </section>
+
+  <section class="stats-grid">
+    @for (card of currentStats; track card.title) {
+      <article class="stat-card" [ngClass]="card.tone">
+        <div class="stat-copy">
+          <span>{{ card.title }}</span>
+          <strong>{{ card.value }}</strong>
+          <small>{{ card.note }}</small>
+        </div>
+        <div class="stat-icon">
+          <i class="fa" [ngClass]="card.tone === 'teal' ? 'fa-users' : card.tone === 'green' ? 'fa-user-check' : card.tone === 'amber' ? 'fa-user-xmark' : 'fa-shield-halved'"></i>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="tabs-bar">
+    <button type="button" [class.active]="activeTab === 'logs'" (click)="setTab('logs')">Access Logs</button>
+    <button type="button" [class.active]="activeTab === 'points'" (click)="setTab('points')">Access Points</button>
+    <button type="button" [class.active]="activeTab === 'alerts'" (click)="setTab('alerts')">Alerts</button>
+  </section>
+
+  @if (activeTab === 'alerts') {
+    <section class="section-head">
+      <h2>Security Alerts</h2>
+      <button type="button" class="secondary-action" (click)="addAlert()">
+        <i class="fa fa-plus"></i>
+        <span>Add Alert</span>
+      </button>
+    </section>
+
+    <section class="alert-entry-card">
+      <form [formGroup]="alertForm" class="alert-form">
+        <label class="field field-wide">
+          <span>Alert Message</span>
+          <input type="text" formControlName="alertMessage" placeholder="Add a new security note or incident" />
+          <small>{{ errorMessage('alert', 'alertMessage') }}</small>
+        </label>
+      </form>
+    </section>
+
+    <section class="alert-list-card">
+      @for (alert of alerts; track alert.detail) {
+        <div class="alert-row" [ngClass]="getAlertToneClass(alert.tone)">
+          <strong>{{ alert.title }}</strong>
+          <span>{{ alert.detail }}</span>
+        </div>
+      }
+    </section>
+  }
+
+  @if (activeTab === 'logs') {
+    <section class="search-row">
+      <label class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search logs by name, ID, or phone..." />
+      </label>
+    </section>
+
+    <section class="data-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Staff / Guest</th>
+              <th>ID</th>
+              <th>Access Point</th>
+              <th>Action</th>
+              <th>Time</th>
+              <th>Method</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of filteredLogs; track log.id + log.time) {
+              <tr>
+                <td>{{ log.person }}</td>
+                <td>{{ log.id }}</td>
+                <td>{{ log.point }}</td>
+                <td><span class="pill" [ngClass]="log.action">{{ getAccessActionLabel(log.action) }}</span></td>
+                <td>{{ log.time }}</td>
+                <td>{{ getAccessMethodLabel(log.method) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'points') {
+    <section class="data-card">
+      <div class="points-grid">
+        @for (point of accessPoints; track point.name) {
+          <article class="point-card">
+            <div class="point-head">
+              <strong>{{ point.name }}</strong>
+              <span [ngClass]="point.status">{{ point.status }}</span>
+            </div>
+            <p>{{ point.location }}</p>
+            <small>{{ point.status === 'online' ? 'Connected and reporting' : 'Offline, waiting for sync' }}</small>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (activeDialog) {
+  <div class="modal-backdrop" (click)="closeManualDialog()"></div>
+  <section class="modal-shell" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>Manual Check-In / Out</h2>
+        <p>Record a manual access entry for a member or guest</p>
+      </div>
+      <button type="button" class="close-button" (click)="closeManualDialog()">×</button>
+    </div>
+
+    <form class="modal-form" [formGroup]="manualCheckForm" (ngSubmit)="submitManualCheck()">
+      <div class="field">
+        <span>Access Type</span>
+        <div class="radio-row">
+          <label>
+            <input type="radio" value="check-in" formControlName="accessType" />
+            <span>Check In</span>
+          </label>
+          <label>
+            <input type="radio" value="check-out" formControlName="accessType" />
+            <span>Check Out</span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Search Member/Guest</span>
+        <div class="search-box modal-search">
+          <i class="fa fa-search"></i>
+          <input
+            type="text"
+            formControlName="searchTerm"
+            placeholder="Search by name, ID, or phone number..."
+            (input)="lookupAccessPerson()"
+          />
+          <button type="button" class="search-action" aria-label="Search member or guest" (click)="lookupAccessPerson()">
+            <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+        <small>{{ errorMessage('manual', 'searchTerm') }}</small>
+      </label>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Member ID</span>
+          <input type="text" formControlName="memberId" placeholder="Member / guest ID" />
+          <small>{{ errorMessage('manual', 'memberId') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" formControlName="fullName" placeholder="Full name" />
+          <small>{{ errorMessage('manual', 'fullName') }}</small>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Access Point</span>
+        <select formControlName="accessPoint">
+          @for (point of accessPointOptions; track point) {
+            <option [value]="point">{{ point }}</option>
+          }
+        </select>
+        <small>{{ errorMessage('manual', 'accessPoint') }}</small>
+      </label>
+
+      <label class="field">
+        <span>Verification Method</span>
+        <select formControlName="verificationMethod">
+          @for (method of verificationOptions; track method) {
+            <option [value]="method">{{ method }}</option>
+          }
+        </select>
+        <small>{{ errorMessage('manual', 'verificationMethod') }}</small>
+      </label>
+
+      <section class="camera-card">
+        <div class="camera-head">
+          <strong>ID Card With Camera Access</strong>
+          <div class="camera-actions">
+            <button type="button" class="secondary-action" (click)="startCamera()">Open Camera</button>
+            <button type="button" class="secondary-action" (click)="captureIdCard()">Capture ID Card</button>
+          </div>
+        </div>
+
+        <div class="camera-layout">
+          <div class="video-frame">
+            <video #videoElement autoplay playsinline></video>
+            <div class="camera-state" *ngIf="!isCameraActive">Camera preview will appear here.</div>
+          </div>
+
+          <div class="capture-frame">
+            <canvas #captureCanvas></canvas>
+            @if (capturedImage) {
+              <img [src]="capturedImage" alt="Captured ID card preview" />
+            } @else {
+              <span>Captured ID card preview</span>
+            }
+          </div>
+        </div>
+
+        @if (cameraError) {
+          <p class="camera-error">{{ cameraError }}</p>
+        }
+      </section>
+
+      <label class="field">
+        <span>Reason / Notes</span>
+        <textarea formControlName="notes" rows="4" placeholder="Enter reason for manual entry..."></textarea>
+        <small>{{ errorMessage('manual', 'notes') }}</small>
+      </label>
+
+      <div class="dialog-message" *ngIf="dialogMessage">
+        {{ dialogMessage }}
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-action" (click)="closeManualDialog()">Cancel</button>
+        <button type="submit" class="primary-action">
+          <i class="fa fa-user-check"></i>
+          <span>Record Check-In</span>
+        </button>
+      </div>
+    </form>
+  </section>
+}

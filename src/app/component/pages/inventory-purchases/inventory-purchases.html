@@ -1,0 +1,305 @@
+<section class="inventory-page">
+  <div class="page-head">
+    <div>
+      <h1>Inventory &amp; Purchases</h1>
+      <p>Manage stock levels, vendors, and purchase orders</p>
+    </div>
+
+    <div class="page-actions">
+      <button type="button" class="ghost-btn" (click)="openAdjustmentDialog()">Stock Adjustment</button>
+      <button type="button" class="primary-btn" (click)="openOrderDialog()">+ New Purchase Order</button>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card" *ngFor="let card of summaryCards">
+      <div class="summary-copy">
+        <span>{{ card.title }}</span>
+        <strong>{{ card.value }}</strong>
+        <small>{{ card.note }}</small>
+      </div>
+      <div class="summary-badge" [attr.data-tone]="card.tone">
+        <span class="summary-emoji">{{ card.emoji }}</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="tab-strip">
+    <button
+      type="button"
+      *ngFor="let tab of tabs"
+      [class.active]="activeTab === tab.value"
+      (click)="setTab(tab.value)"
+    >
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <div class="panel" *ngIf="activeTab === 'setup' || activeTab === 'items' || activeTab === 'categories'">
+    <div class="panel-head">
+      <div>
+        <h2>Stock Management</h2>
+        <p *ngIf="inventoryMessage">{{ inventoryMessage }}</p>
+        <p *ngIf="!inventoryMessage">Track inventory items, thresholds, and pricing in one place.</p>
+      </div>
+
+      <div class="panel-filters">
+        <label class="search-box">
+          <input type="search" [(ngModel)]="searchTerm" placeholder="Search items..." />
+        </label>
+
+        <select [(ngModel)]="categoryFilter">
+          <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item Name</th>
+            <th>Category</th>
+            <th>Stock Level</th>
+            <th>Unit Price</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of pagedItems">
+            <td>
+              <strong>{{ item.name }}</strong>
+              <span>Last restocked: {{ item.lastRestocked }}</span>
+            </td>
+            <td><span class="pill">{{ item.category }}</span></td>
+            <td>
+              <div class="stock-cell">
+                <div class="stock-meta">
+                  <strong>{{ item.stock }} pcs</strong>
+                  <span>Min: {{ item.min }} | Max: {{ item.max }}</span>
+                </div>
+                <div class="stock-bar">
+                  <i [style.width.%]="getStockRatio(item)"></i>
+                </div>
+              </div>
+            </td>
+            <td>₹{{ item.unitPrice | number }}</td>
+            <td>
+              <span class="status-pill" [attr.data-status]="getStatusLabel(item)">
+                {{ getStatusLabel(item) }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <button type="button" (click)="openAdjustmentDialog()">⋮</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span>{{ rowsRangeLabel }}</span>
+      <div class="pager">
+        <button type="button" [disabled]="currentPage === 1" (click)="goToPreviousPage()">‹</button>
+        <button type="button" class="page-active">{{ currentPage }}</button>
+        <button type="button" [disabled]="currentPage === totalPages" (click)="goToNextPage()">›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel secondary-panel" *ngIf="activeTab === 'orders'">
+    <div class="panel-head compact">
+      <div>
+        <h2>Purchase Orders</h2>
+        <p>Recent and pending order records.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PO Number</th>
+            <th>Vendor</th>
+            <th>Delivery Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of purchaseOrders">
+            <td>{{ order.po }}</td>
+            <td>{{ order.vendor }}</td>
+            <td>{{ order.deliveryDate }}</td>
+            <td>{{ order.items }}</td>
+            <td>₹{{ order.total | number }}</td>
+            <td><span class="status-pill" [attr.data-status]="getPurchaseStatusLabel(order.status)">{{ getPurchaseStatusLabel(order.status) }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel secondary-panel" *ngIf="activeTab === 'vendors'">
+    <div class="vendor-grid">
+      <article class="vendor-card" *ngFor="let vendor of vendors">
+        <h3>{{ vendor.name }}</h3>
+        <p>Lead time: {{ vendor.leadTime }}</p>
+        <ul>
+          <li *ngFor="let item of vendor.items">{{ item.name }} - ₹{{ item.rate | number }}</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <div class="panel secondary-panel" *ngIf="activeTab === 'alerts'">
+    <div class="alert-list" *ngIf="lowStockAlerts.length > 0; else noAlerts">
+      <article *ngFor="let item of lowStockAlerts" class="alert-card">
+        <strong>{{ item.name }}</strong>
+        <span>{{ item.stock }} pcs left, minimum {{ item.min }}</span>
+      </article>
+    </div>
+    <ng-template #noAlerts>
+      <div class="empty-state">No low stock alerts right now.</div>
+    </ng-template>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog" (click)="closeDialog()"></div>
+
+  <div class="modal-shell" *ngIf="activeDialog === 'adjustment'">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>Stock Adjustment</h3>
+          <p>Record stock changes for an inventory item.</p>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form [formGroup]="adjustmentForm" class="modal-form" (ngSubmit)="saveAdjustment()">
+        <label>
+          <span>Select Item *</span>
+          <select formControlName="itemId">
+            <option *ngFor="let item of stockAdjustmentItemOptions" [value]="item.id">{{ item.name }}</option>
+          </select>
+        </label>
+
+        <div class="toggle-row">
+          <span>Adjustment Type *</span>
+          <div class="toggle-group">
+            <button
+              type="button"
+              *ngFor="let type of adjustmentTypes"
+              [class.active]="adjustmentForm.value.adjustmentType === type.value"
+              (click)="adjustmentForm.patchValue({ adjustmentType: type.value })"
+            >
+              {{ type.label }}
+            </button>
+          </div>
+        </div>
+
+        <label>
+          <span>Quantity *</span>
+          <input type="number" min="1" formControlName="quantity" placeholder="Enter quantity" />
+        </label>
+
+        <label>
+          <span>Reason *</span>
+          <select formControlName="reason">
+            <option value="">Select reason</option>
+            <option *ngFor="let reason of reasons" [value]="reason">{{ reason }}</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Notes (Optional)</span>
+          <textarea rows="4" formControlName="notes" placeholder="Add any additional notes..."></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-btn">Save Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="activeDialog === 'order'" (click)="closeDialog()"></div>
+
+  <div class="modal-shell large" *ngIf="activeDialog === 'order'">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <h3>New Purchase Order</h3>
+          <p>Create a new purchase order for your selected vendor.</p>
+        </div>
+        <button type="button" class="icon-btn" (click)="closeDialog()">×</button>
+      </div>
+
+      <form [formGroup]="purchaseOrderForm" class="modal-form" (ngSubmit)="savePurchaseOrder()">
+        <div class="two-col">
+          <label>
+            <span>Vendor *</span>
+            <select formControlName="vendor" (change)="onVendorChange()">
+              <option value="">Select vendor</option>
+              <option *ngFor="let vendor of vendors" [value]="vendor.name">{{ vendor.name }}</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Expected Delivery Date *</span>
+            <input type="date" formControlName="deliveryDate" />
+          </label>
+        </div>
+
+        <div class="helper-note" *ngIf="selectedVendor; else chooseVendor">
+          {{ selectedVendor.leadTime }} delivery window. Available items will be pulled from this vendor.
+        </div>
+        <ng-template #chooseVendor>
+          <div class="helper-note muted">Please select a vendor to see their available items.</div>
+        </ng-template>
+
+        <div class="section-head">
+          <span>Order Items *</span>
+          <button type="button" class="ghost-mini" (click)="addOrderItemRow()">+ Add Item</button>
+        </div>
+
+        <div formArrayName="items" class="order-items">
+          <div class="order-grid" *ngFor="let row of orderItems.controls; let i = index" [formGroupName]="i">
+            <select formControlName="item" (change)="updateOrderRate(i)">
+              <option value="">No items available</option>
+              <option *ngFor="let item of vendorItemOptions" [value]="item.name">{{ item.name }}</option>
+            </select>
+            <input type="number" min="1" formControlName="quantity" />
+            <input type="number" min="0" formControlName="rate" />
+            <div class="line-total">₹{{ getLineTotal(i) | number }}</div>
+            <button type="button" class="remove-btn" (click)="removeOrderItemRow(i)">🗑</button>
+          </div>
+        </div>
+
+        <div class="totals-box">
+          <div>
+            <span>Subtotal</span>
+            <strong>₹{{ orderSubtotal | number }}</strong>
+          </div>
+          <div>
+            <span>Total</span>
+            <strong>₹{{ orderSubtotal | number }}</strong>
+          </div>
+        </div>
+
+        <label>
+          <span>Notes / Special Instructions</span>
+          <textarea rows="4" formControlName="notes" placeholder="Add any special instructions for the vendor..."></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-btn">Create Purchase Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

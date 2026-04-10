@@ -1,0 +1,273 @@
+<div class="billing-page">
+  <section class="page-hero">
+    <div class="hero-copy">
+      <h1>Billing &amp; Payments</h1>
+      <p>Manage invoices, payments, and member accounts</p>
+    </div>
+
+    <div class="hero-actions">
+      <button type="button" class="outline-action" (click)="exportInvoices()">
+        <i class="fa fa-download"></i>
+        <span>Export</span>
+      </button>
+
+      <button type="button" class="primary-action" (click)="openInvoiceDialog()">
+        <i class="fa fa-plus"></i>
+        <span>New Invoice</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    @for (card of summaryCards; track card.title) {
+      <article class="stat-card" [ngClass]="card.tone">
+        <div class="stat-copy">
+          <span>{{ card.title }}</span>
+          <strong>Rs {{ card.value | number }}</strong>
+          <small>{{ card.note }}</small>
+        </div>
+        <div class="stat-icon">
+          <i class="fa" [ngClass]="card.tone === 'teal' ? 'fa-indian-rupee-sign' : card.tone === 'amber' ? 'fa-clock' : card.tone === 'red' ? 'fa-circle-exclamation' : 'fa-credit-card'"></i>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="tabs-bar">
+    @for (tab of tabs; track tab.value) {
+      <button type="button" [class.active]="activeTab === tab.value" (click)="setTab(tab.value)">
+        {{ tab.label }}
+      </button>
+    }
+  </section>
+
+  @if (activeTab === 'invoices') {
+    <section class="toolbar">
+      <label class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search invoices..." />
+      </label>
+
+      <label class="filter-select">
+        <select [(ngModel)]="statusFilter" [ngModelOptions]="{ standalone: true }">
+          @for (option of statusOptions; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    <section class="table-card">
+      <div class="table-header">
+        <h2>All Invoices</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Member</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (invoice of pagedInvoices; track invoice.invoice) {
+              <tr>
+                <td>
+                  <div class="invoice-cell">
+                    <strong>{{ invoice.invoice }}</strong>
+                    <span>{{ invoice.memberId }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="invoice-cell">
+                    <strong>{{ invoice.member }}</strong>
+                    <span>{{ invoice.memberId }}</span>
+                  </div>
+                </td>
+                <td><span class="chip">{{ invoice.type }}</span></td>
+                <td>Rs {{ invoice.amount | number }}</td>
+                <td>{{ invoice.dueDate }}</td>
+                <td><span class="status-chip" [ngClass]="getInvoiceStatusClass(invoice.status)">{{ getInvoiceStatusLabel(invoice.status) }}</span></td>
+                <td class="action-cell">
+                  <button type="button" class="menu-button" (click)="toggleRowMenu(invoice.invoice)">⋮</button>
+                  @if (activeRowMenu === invoice.invoice) {
+                    <div class="row-menu">
+                      <button type="button" (click)="handleRowAction(invoice, 'view')">View</button>
+                      <button type="button" (click)="handleRowAction(invoice, 'export')">Export XLSX</button>
+                      <button type="button" (click)="handleRowAction(invoice, 'send')">Send Reminder</button>
+                      <button type="button" (click)="handleRowAction(invoice, 'record')">Record Payment</button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>{{ rowsRangeLabel }}</span>
+        <div class="pager">
+          <label class="rows-selector">
+            <span>Rows per page:</span>
+            <select [(ngModel)]="rowsPerPage" [ngModelOptions]="{ standalone: true }">
+              @for (option of rowsPerPageOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </label>
+
+          <button type="button" (click)="goToPage(1)" [disabled]="currentPage === 1">&laquo;</button>
+          <button type="button" (click)="previousPage()" [disabled]="currentPage === 1">&lsaquo;</button>
+          @for (page of paginationPages; track page) {
+            <button type="button" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+          }
+          <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">&rsaquo;</button>
+          <button type="button" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">&raquo;</button>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'payments') {
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Recent Payments</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Invoice</th>
+              <th>Date Paid</th>
+              <th>Amount</th>
+              <th>Method</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of payments; track payment.invoice) {
+              <tr>
+                <td>{{ payment.name }}</td>
+                <td>{{ payment.invoice }}</td>
+                <td>{{ payment.date }}</td>
+                <td>Rs {{ payment.amount | number }}</td>
+                <td>{{ payment.method }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (activeTab === 'accounts') {
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Pending Accounts</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Balance</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (account of accounts; track account.name) {
+              <tr>
+                <td>{{ account.name }}</td>
+                <td>Rs {{ account.balance | number }}</td>
+                <td><span class="account-chip" [ngClass]="account.status">{{ account.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (billingMessage) {
+    <section class="message-bar">{{ billingMessage }}</section>
+  }
+
+  @if (activeDialog === 'invoice') {
+    <div class="modal-backdrop" (click)="closeDialog()"></div>
+    <section class="modal-shell" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>New Invoice</h2>
+          <p>Create a new billing invoice</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeDialog()">×</button>
+      </div>
+
+      <form class="modal-form" [formGroup]="invoiceForm" (ngSubmit)="addInvoice()">
+        <div class="field-grid">
+          <label class="field">
+            <span>Invoice ID *</span>
+            <input type="text" formControlName="invoice" placeholder="INV-009" />
+            <small>{{ getErrorMessage('invoice') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Member *</span>
+            <input type="text" formControlName="member" placeholder="Member name" />
+            <small>{{ getErrorMessage('member') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Member ID *</span>
+            <input type="text" formControlName="memberId" placeholder="M001" />
+            <small>{{ getErrorMessage('memberId') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Type *</span>
+            <select formControlName="type">
+              @for (type of invoiceTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('type') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Amount *</span>
+            <input type="number" formControlName="amount" />
+            <small>{{ getErrorMessage('amount') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Due Date *</span>
+            <input type="date" formControlName="dueDate" />
+            <small>{{ getErrorMessage('dueDate') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Status *</span>
+            <select formControlName="status">
+              @for (status of statusOptions.slice(1); track status) {
+                <option [value]="status.toLowerCase()">{{ status }}</option>
+              }
+            </select>
+            <small>{{ getErrorMessage('status') }}</small>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-action" (click)="closeDialog()">Cancel</button>
+          <button type="submit" class="primary-action">Create Invoice</button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

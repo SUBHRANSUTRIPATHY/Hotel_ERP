@@ -1,0 +1,225 @@
+<div class="page-header dashboard-header"></div>
+
+<div class="container-fluid dashboard-shell">
+  <div class="row g-3">
+    @for (card of summaryCards; track card.title) {
+      <div class="col-xl-3 col-lg-6 col-12">
+        <app-dashboard-summary-card
+          [title]="card.title"
+          [value]="card.value"
+          [subtitle]="card.subtitle"
+          [icon]="card.icon"
+          [emoji]="card.emoji"
+          [tone]="card.tone"
+          [trend]="card.trend"
+        />
+      </div>
+    }
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card revenue-card">
+        <div class="card-header revenue-header">
+          <div>
+            <h4>{{ revenueChart.title }}</h4>
+            <span>{{ revenueChart.subtitle }}</span>
+          </div>
+
+          <div class="revenue-controls">
+            <div class="revenue-legend-inline">
+              <div class="legend-item">
+                <span class="legend-dot room"></span>{{ revenueChart.roomLabel }}
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot restaurant"></span>{{ revenueChart.restaurantLabel }}
+              </div>
+            </div>
+
+            <div class="revenue-period">
+              <i class="fa fa-calendar"></i>
+              <select
+                [ngModel]="revenuePeriod"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="setRevenuePeriod($event)"
+                aria-label="Revenue period"
+              >
+                @for (option of revenuePeriodOptions; track option.key) {
+                  <option [value]="option.key">{{ option.label }}</option>
+                }
+              </select>
+              <i class="fa fa-chevron-down"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body revenue-body">
+          <div class="revenue-stats">
+            <div class="revenue-stat">
+              <span>Total Revenue</span>
+              <strong>Rs {{ revenueTotals.total | number }}</strong>
+            </div>
+            <div class="revenue-stat accent">
+              <span>Leading Category</span>
+              <strong>{{ revenueTotals.winner }}</strong>
+            </div>
+            <div class="revenue-stat">
+              <span>Revenue Gap</span>
+              <strong>Rs {{ revenueTotals.difference | number }}</strong>
+            </div>
+          </div>
+
+          <div class="bar-chart">
+            <div class="bar-chart-grid">
+              @for (tick of getChartTicks(); track tick) {
+                <div class="bar-grid-line">
+                  <span class="bar-grid-label">{{ tick }}</span>
+                  <div class="bar-grid-rule"></div>
+                </div>
+              }
+            </div>
+
+            <div class="bar-chart-columns" [style.--chart-columns]="revenueChart.categories.length">
+              @for (category of revenueChart.categories; let i = $index; track category) {
+                <div
+                  class="bar-group"
+                  [class.active]="hoveredRevenueIndex === i"
+                  (mouseenter)="setHoveredRevenueIndex(i)"
+                  (mouseleave)="setHoveredRevenueIndex(null)"
+                >
+                  <div class="bar-stack">
+                    <div
+                      class="bar room"
+                      [style.height]="getBarHeight(revenueChart.roomBookings[i])"
+                    ></div>
+                    <div
+                      class="bar restaurant"
+                      [style.height]="getBarHeight(revenueChart.restaurantSales[i])"
+                    ></div>
+                  </div>
+                  <span class="bar-label">{{ category }}</span>
+                  <div class="bar-tooltip" [class.show]="hoveredRevenueIndex === i">
+                    <strong>{{ getTooltipCategory(i) }}</strong>
+                    <span>{{ revenueChart.roomLabel }}: Rs {{ getTooltipRoom(i) | number }}</span>
+                    <span>{{ revenueChart.restaurantLabel }}: Rs {{ getTooltipRestaurant(i) | number }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="revenue-legend-footer">
+            <div class="revenue-legend-item">
+              <span class="legend-dot room"></span>
+              <div>
+                <strong>{{ revenueChart.roomLabel }}</strong>
+                <span>Rs {{ revenueTotals.roomTotal | number }} &middot; {{ revenueTotals.roomShare }}%</span>
+              </div>
+            </div>
+            <div class="revenue-legend-item">
+              <span class="legend-dot restaurant"></span>
+              <div>
+                <strong>{{ revenueChart.restaurantLabel }}</strong>
+                <span>Rs {{ revenueTotals.restaurantTotal | number }} &middot; {{ revenueTotals.restaurantShare }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-lg-6 col-12">
+      <div class="card occupancy-card occupancy-card-compact">
+        <div class="card-header occupancy-header">
+          <div>
+            <h4>{{ occupancy.title }}</h4>
+            <span>{{ occupancy.subtitle }}</span>
+          </div>
+        </div>
+
+        <div class="card-body occupancy-body">
+          <div class="occupancy-chart">
+            <div class="occupancy-ring" [style.background]="occupancyChartBackground">
+              <div class="occupancy-hole"></div>
+            </div>
+            <div class="occupancy-center">
+              <strong>{{ selectedOccupancy.value }}%</strong>
+              <span>{{ occupancy.centerLabel }}</span>
+            </div>
+          </div>
+
+          <div class="occupancy-legend">
+            @for (item of occupancy.values; track item.label; let i = $index) {
+              <button
+                type="button"
+                class="occupancy-legend-item"
+                [class.active]="selectedOccupancyIndex === i"
+                [attr.aria-pressed]="selectedOccupancyIndex === i"
+                (click)="setOccupancySelection(i)"
+              >
+                <span class="occupancy-dot" [ngClass]="item.tone"></span>
+                <span class="occupancy-legend-label">{{ item.label }}</span>
+                <span class="occupancy-legend-value">{{ item.value }}%</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 col-12">
+      <div class="card quick-actions-card quick-actions-card-compact">
+        <div class="card-header quick-actions-header">
+          <div>
+            <h4>Quick Actions</h4>
+          </div>
+        </div>
+
+        <div class="card-body quick-actions-body">
+          @for (action of quickActions; track action.title) {
+            <button
+              type="button"
+              class="quick-action"
+              [ngClass]="action.tone"
+              (click)="navigateTo(action.route)"
+            >
+              <div class="quick-action-icon">
+                <span class="quick-action-emoji">{{ action.emoji }}</span>
+              </div>
+              <span>{{ action.title }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card activity-card">
+        <div class="card-header activity-header">
+          <div>
+            <h4>Recent Activity</h4>
+          </div>
+        </div>
+
+        <div class="card-body activity-body">
+          @for (item of recentActivity; track item.detail) {
+            <div class="activity-item">
+              <div class="activity-icon" [ngClass]="item.tone">
+                <span class="activity-emoji">{{ item.emoji }}</span>
+              </div>
+              <div class="activity-content">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.detail }}</span>
+              </div>
+              <div class="activity-time">{{ item.time }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

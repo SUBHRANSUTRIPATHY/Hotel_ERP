@@ -1,0 +1,114 @@
+<div class="members-guest-page">
+  <section class="page-hero">
+    <div class="hero-copy-wrap">
+      <p class="eyebrow">Club directory</p>
+      <h1>Members &amp; Guests</h1>
+      <p class="hero-copy">Manage club memberships and guest profiles from one place.</p>
+    </div>
+
+    <div class="hero-actions">
+      <a class="action-button action-button-ghost" [routerLink]="addGuestLink">
+        <i class="fa fa-user-plus"></i>
+        <span>Add Guest</span>
+      </a>
+      <a class="action-button action-button-primary" [routerLink]="addMemberLink">
+        <i class="fa fa-user-plus"></i>
+        <span>Add Member</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="tab-strip" aria-label="Members and guests toggle">
+    <button type="button" class="tab-button" [class.active]="activeTab === 'members'" (click)="setTab('members')">
+      Members
+    </button>
+    <button type="button" class="tab-button" [class.active]="activeTab === 'guests'" (click)="setTab('guests')">
+      Guests
+    </button>
+  </section>
+
+  <section class="summary-grid">
+    @for (card of currentStats; track card.title) {
+      <article class="summary-card" [ngClass]="card.tone">
+        <p>{{ card.title }}</p>
+        <strong>{{ card.value }}</strong>
+      </article>
+    }
+  </section>
+
+  <section class="toolbar">
+    <label class="search-box">
+      <i class="fa fa-search"></i>
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Search by name, email, or member ID..."
+      />
+    </label>
+
+    <button type="button" class="filter-button">
+      <i class="fa fa-filter"></i>
+      <span>Filters</span>
+    </button>
+  </section>
+
+  <section class="table-card">
+    <div class="table-card-header">
+      <div>
+        <h2>{{ tableTitle }}</h2>
+        <p>{{ tableSubtitle }}</p>
+      </div>
+      <span class="record-count">{{ currentRecords.length }} records</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="directory-table">
+        <thead>
+          <tr>
+            <th>{{ activeTab === 'members' ? 'Member ID' : 'Guest ID' }}</th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>{{ activeTab === 'members' ? 'Membership' : 'Visit Type' }}</th>
+            <th>Status</th>
+            <th>{{ activeTab === 'members' ? 'Balance' : 'Room / Stay' }}</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (record of currentRecords; track record.id) {
+            <tr>
+              <td class="record-id">{{ record.id }}</td>
+              <td>
+                <div class="name-cell">
+                  <strong>{{ record.name }}</strong>
+                  <span>{{ record.joined }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="contact-cell">
+                  <strong>{{ record.contact }}</strong>
+                  <span>{{ record.secondary }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="pill pill-membership">{{ record.category }}</span>
+              </td>
+              <td>
+                <span class="pill" [ngClass]="record.status">{{ record.status }}</span>
+              </td>
+              <td>
+                <span class="balance-value">{{ record.balance }}</span>
+              </td>
+              <td>
+                <button type="button" class="action-menu" aria-label="Open actions">
+                  <i class="fa fa-ellipsis-v"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

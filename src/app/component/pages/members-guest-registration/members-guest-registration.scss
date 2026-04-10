@@ -1,0 +1,305 @@
+.registration-page {
+  padding-bottom: 1.5rem;
+}
+
+.registration-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.registration-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+
+.registration-hero p {
+  margin: 0.5rem 0 0;
+  color: #64748b;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #14b8a6;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: #ffffff;
+  color: #0f172a;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 0.45rem 1rem rgba(15, 23, 42, 0.04);
+}
+
+.info-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.info-chip {
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 0.6rem 1.1rem rgba(15, 23, 42, 0.04);
+}
+
+.info-chip span {
+  display: block;
+  font-size: 0.84rem;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+}
+
+.info-chip strong {
+  font-size: 1rem;
+  color: #0f172a;
+}
+
+.success-card {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.12), rgba(255, 255, 255, 0.92));
+  box-shadow: 0 0.65rem 1.2rem rgba(15, 23, 42, 0.05);
+}
+
+.success-card i {
+  font-size: 1.45rem;
+  color: #16a34a;
+}
+
+.success-card strong {
+  display: block;
+  color: #166534;
+}
+
+.success-card p {
+  margin: 0.2rem 0 0;
+  color: #15803d;
+}
+
+.registration-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.form-card {
+  padding: 1rem;
+  border-radius: 1.2rem;
+  background: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 0.75rem 1.5rem rgba(15, 23, 42, 0.05);
+}
+
+.section-header {
+  margin-bottom: 0.7rem;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.section-header p {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field-wide {
+  grid-column: span 2;
+}
+
+.field span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  padding: 0.8rem 0.95rem;
+  font: inherit;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: rgba(20, 184, 166, 0.55);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.error {
+  min-height: 1rem;
+  color: #dc2626;
+  font-size: 0.8rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.secondary-action,
+.primary-action {
+  min-width: 10rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.secondary-action {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.primary-action {
+  border: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1db7a9 0%, #17a79b 100%);
+  box-shadow: 0 0.85rem 1.35rem rgba(23, 167, 155, 0.22);
+}
+
+:host-context(body.dark-only) .registration-hero h1,
+:host-context(body.dark-only) .section-header h2,
+:host-context(body.dark-only) .info-chip strong,
+:host-context(body.dark-only) .field span,
+:host-context(body.dark-only) .back-link,
+:host-context(body.dark-only) .secondary-action {
+  color: #ffffff;
+}
+
+:host-context(body.dark-only) .registration-hero p,
+:host-context(body.dark-only) .info-chip span,
+:host-context(body.dark-only) .section-header p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+:host-context(body.dark-only) .form-card,
+:host-context(body.dark-only) .info-chip,
+:host-context(body.dark-only) .back-link,
+:host-context(body.dark-only) .secondary-action,
+:host-context(body.dark-only) .field input,
+:host-context(body.dark-only) .field select,
+:host-context(body.dark-only) .field textarea {
+  background: #1d212a;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:host-context(body.dark-only) .info-chip,
+:host-context(body.dark-only) .form-card {
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.24);
+}
+
+:host-context(body.dark-only) .field input,
+:host-context(body.dark-only) .field select,
+:host-context(body.dark-only) .field textarea {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+:host-context(body.dark-only) .field input::placeholder,
+:host-context(body.dark-only) .field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+:host-context(body.dark-only) .success-card {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.22);
+}
+
+:host-context(body.dark-only) .success-card strong,
+:host-context(body.dark-only) .success-card p,
+:host-context(body.dark-only) .success-card i {
+  color: #86efac;
+}
+
+:host-context(body.dark-only) .error {
+  color: #fca5a5;
+}
+
+@media (max-width: 991px) {
+  .registration-hero {
+    flex-direction: column;
+  }
+
+  .info-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 575px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-wide {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .secondary-action,
+  .primary-action,
+  .back-link {
+    width: 100%;
+  }
+}

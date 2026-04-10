@@ -1,0 +1,294 @@
+<div class="registration-page">
+  <section class="registration-hero">
+    <div>
+      <p class="eyebrow">{{ modeLabel }} onboarding</p>
+      <h1>{{ pageTitle }}</h1>
+      <p>{{ pageDescription }}</p>
+    </div>
+
+    <a class="back-link" routerLink="/pages/members-guest">
+      <i class="fa fa-arrow-left"></i>
+      <span>Back to Members &amp; Guests</span>
+    </a>
+  </section>
+
+  <section class="info-strip">
+    @for (item of memberSummaryItems; track item.label) {
+      <div class="info-chip">
+        <span>{{ item.label }}</span>
+        <strong>{{ item.value }}</strong>
+      </div>
+    }
+  </section>
+
+  @if (submitted && savedSummary) {
+    <section class="success-card">
+      <i class="fa fa-check-circle"></i>
+      <div>
+        <strong>{{ modeLabel }} saved successfully</strong>
+        <p>{{ savedName }} is ready for the next step.</p>
+      </div>
+    </section>
+  }
+
+  <form class="registration-form" [formGroup]="registrationForm" (ngSubmit)="submit()">
+    <section class="form-card">
+      <div class="section-header">
+        <div>
+          <h2>Basic Details</h2>
+          <p>Every detail in this section is required.</p>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>First Name</span>
+          <input type="text" formControlName="firstName" placeholder="Enter first name" />
+          <small class="error">{{ errorMessage('firstName') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Last Name</span>
+          <input type="text" formControlName="lastName" placeholder="Enter last name" />
+          <small class="error">{{ errorMessage('lastName') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="name@example.com" />
+          <small class="error">{{ errorMessage('email') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Phone</span>
+          <input type="text" formControlName="phone" placeholder="Mobile number" />
+          <small class="error">{{ errorMessage('phone') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Date of Birth</span>
+          <input type="date" formControlName="dob" />
+          <small class="error">{{ errorMessage('dob') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Gender</span>
+          <select formControlName="gender">
+            <option value="">Select gender</option>
+            @for (option of genderOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+          <small class="error">{{ errorMessage('gender') }}</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <div class="section-header">
+        <div>
+          <h2>Identity & Contact</h2>
+          <p>Identification and address verification is mandatory.</p>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span>Nationality</span>
+          <select formControlName="nationality">
+            <option value="">Select nationality</option>
+            @for (option of nationalityOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+          <small class="error">{{ errorMessage('nationality') }}</small>
+        </label>
+
+        <label class="field field-wide">
+          <span>Address</span>
+          <input type="text" formControlName="address" placeholder="Enter full address" />
+          <small class="error">{{ errorMessage('address') }}</small>
+        </label>
+
+        <label class="field">
+          <span>City</span>
+          <input type="text" formControlName="city" placeholder="City" />
+          <small class="error">{{ errorMessage('city') }}</small>
+        </label>
+
+        <label class="field">
+          <span>State</span>
+          <input type="text" formControlName="state" placeholder="State" />
+          <small class="error">{{ errorMessage('state') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Postal Code</span>
+          <input type="text" formControlName="postalCode" placeholder="Postal code" />
+          <small class="error">{{ errorMessage('postalCode') }}</small>
+        </label>
+
+        <label class="field">
+          <span>ID Type</span>
+          <select formControlName="idType">
+            <option value="">Select ID type</option>
+            @for (option of idTypeOptions; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+          <small class="error">{{ errorMessage('idType') }}</small>
+        </label>
+
+        <label class="field">
+          <span>ID Number</span>
+          <input type="text" formControlName="idNumber" placeholder="ID number" />
+          <small class="error">{{ errorMessage('idNumber') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Emergency Contact Name</span>
+          <input type="text" formControlName="emergencyName" placeholder="Emergency contact" />
+          <small class="error">{{ errorMessage('emergencyName') }}</small>
+        </label>
+
+        <label class="field">
+          <span>Emergency Contact Phone</span>
+          <input type="text" formControlName="emergencyPhone" placeholder="Emergency phone" />
+          <small class="error">{{ errorMessage('emergencyPhone') }}</small>
+        </label>
+      </div>
+    </section>
+
+    @if (mode === 'member') {
+      <section class="form-card">
+        <div class="section-header">
+          <div>
+            <h2>Membership Details</h2>
+            <p>Member-specific information is also required.</p>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Member ID</span>
+            <input type="text" formControlName="memberId" placeholder="Member ID" />
+            <small class="error">{{ errorMessage('memberId') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Membership Tier</span>
+            <select formControlName="membershipTier">
+              <option value="">Select tier</option>
+              @for (option of memberTierOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+            <small class="error">{{ errorMessage('membershipTier') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Join Date</span>
+            <input type="date" formControlName="joinDate" />
+            <small class="error">{{ errorMessage('joinDate') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Dues Status</span>
+            <select formControlName="duesStatus">
+              <option value="">Select status</option>
+              @for (option of duesStatusOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+            <small class="error">{{ errorMessage('duesStatus') }}</small>
+          </label>
+        </div>
+      </section>
+    } @else {
+      <section class="form-card">
+        <div class="section-header">
+          <div>
+            <h2>Guest Details</h2>
+            <p>Guest-specific information is required before saving.</p>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Guest ID</span>
+            <input type="text" formControlName="guestId" placeholder="Guest ID" />
+            <small class="error">{{ errorMessage('guestId') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Visit Date</span>
+            <input type="date" formControlName="visitDate" />
+            <small class="error">{{ errorMessage('visitDate') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Check-out Date</span>
+            <input type="date" formControlName="checkoutDate" />
+            <small class="error">{{ errorMessage('checkoutDate') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Room Number</span>
+            <select formControlName="roomNumber">
+              <option value="">Select room</option>
+              @for (room of roomNumbers; track room) {
+                <option [value]="room">{{ room }}</option>
+              }
+            </select>
+            <small class="error">{{ errorMessage('roomNumber') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Guest Type</span>
+            <select formControlName="guestType">
+              <option value="">Select type</option>
+              @for (option of guestTypeOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+            <small class="error">{{ errorMessage('guestType') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Host Name</span>
+            <input type="text" formControlName="hostName" placeholder="Host name" />
+            <small class="error">{{ errorMessage('hostName') }}</small>
+          </label>
+
+          <label class="field">
+            <span>Guest Count</span>
+            <input type="number" min="1" formControlName="guestCount" placeholder="Number of guests" />
+            <small class="error">{{ errorMessage('guestCount') }}</small>
+          </label>
+        </div>
+      </section>
+    }
+
+    <section class="form-card">
+      <div class="section-header">
+        <div>
+          <h2>Notes</h2>
+          <p>Add a required note for front-desk tracking.</p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span>Notes</span>
+        <textarea formControlName="notes" rows="4" placeholder="Enter any important notes"></textarea>
+        <small class="error">{{ errorMessage('notes') }}</small>
+      </label>
+    </section>
+
+    <div class="form-actions">
+      <button class="secondary-action" type="button" (click)="cancel()">Cancel</button>
+      <button class="primary-action" type="submit" (click)="submit()">
+        Save {{ modeLabel }}
+      </button>
+    </div>
+  </form>
+</div>

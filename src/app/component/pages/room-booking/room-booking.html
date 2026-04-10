@@ -1,0 +1,417 @@
+<div class="room-booking-page">
+  <section class="page-hero">
+    <div class="hero-copy-wrap">
+      
+      <h1>Rooms &amp; Bookings</h1>
+      <p class="hero-copy">Manage room availability, booking calendars, and reservation records.</p>
+    </div>
+
+    <div class="hero-actions">
+      <label class="view-switcher">
+        <select [(ngModel)]="currentView" [ngModelOptions]="{ standalone: true }" aria-label="Room booking view">
+          @for (option of viewOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+        <i class="fa fa-chevron-down"></i>
+      </label>
+
+      <button type="button" class="action-button action-button-secondary" (click)="setPanel('room')">
+        <i class="fa fa-plus"></i>
+        <span>Add Room</span>
+      </button>
+
+      <button type="button" class="action-button action-button-primary" (click)="setPanel('booking')">
+        <i class="fa fa-plus"></i>
+        <span>New Booking</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="summary-grid">
+    @for (card of summaryCards; track card.title) {
+      <article class="summary-card" [ngClass]="card.tone">
+        <p>{{ card.title }}</p>
+        <strong>{{ card.value }}</strong>
+      </article>
+    }
+  </section>
+
+  @if (activePanel) {
+    <div class="modal-backdrop" (click)="setPanel(null)"></div>
+    <section class="modal-shell" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>{{ activePanel === 'room' ? 'Add New Room' : 'New Booking' }}</h2>
+          <p>
+            {{
+              activePanel === 'room'
+                ? 'Add a new room to the hotel inventory.'
+                : 'Create a new room reservation. Search for an existing guest or register a new one.'
+            }}
+          </p>
+        </div>
+        <button type="button" class="close-button" aria-label="Close dialog" (click)="setPanel(null)">×</button>
+      </div>
+
+      @if (activePanel === 'room') {
+        <form class="modal-form room-modal-form" [formGroup]="roomForm" (ngSubmit)="onRoomSubmit()">
+          <div class="field-grid">
+            <label class="field">
+              <span>Room Number *</span>
+              <input type="text" formControlName="number" placeholder="e.g., 101" />
+              <small>{{ errorMessage('room', 'number') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Floor *</span>
+              <select formControlName="floor">
+                <option value="">Select floor</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+              <small>{{ errorMessage('room', 'floor') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Room Type *</span>
+              <select formControlName="label">
+                <option value="">Select type</option>
+                @for (type of roomTypes; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('room', 'label') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Initial Status</span>
+              <select formControlName="status">
+                @for (status of roomStatusOptions; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('room', 'status') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Rate per Night (Rs) *</span>
+              <input type="text" formControlName="rate" placeholder="e.g., 150" />
+              <small>{{ errorMessage('room', 'rate') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Capacity (Guests)</span>
+              <select formControlName="capacity">
+                @for (capacity of capacityOptions; track capacity) {
+                  <option [value]="capacity">{{ capacity }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('room', 'capacity') }}</small>
+            </label>
+
+            <label class="field field-wide">
+              <span>Amenities *</span>
+              <input type="text" formControlName="amenities" placeholder="e.g., WiFi, TV, Mini Bar, Ocean View" />
+              <small>{{ errorMessage('room', 'amenities') }}</small>
+            </label>
+
+            <label class="field field-wide">
+              <span>Description (Optional)</span>
+              <textarea
+                formControlName="description"
+                rows="4"
+                placeholder="Additional details about the room..."
+              ></textarea>
+              <small>{{ errorMessage('room', 'description') }}</small>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="secondary-action" (click)="setPanel(null)">Cancel</button>
+            <button type="submit" class="primary-action">Add Room</button>
+          </div>
+        </form>
+      } @else {
+        <form class="modal-form booking-modal-form" [formGroup]="bookingForm" (ngSubmit)="onBookingSubmit()">
+          <div class="search-panel">
+            <span class="search-label">Search Guest by Phone</span>
+            <div class="search-row">
+              <input
+                type="text"
+                formControlName="guestSearch"
+                placeholder="Enter phone number..."
+                (input)="searchGuestByPhone()"
+              />
+              <button type="button" class="search-action" aria-label="Search guest" (click)="searchGuestByPhone()">
+                <i class="fa fa-search"></i>
+              </button>
+            </div>
+            <small>{{ errorMessage('booking', 'guestSearch') }}</small>
+          </div>
+
+          <h3 class="modal-section-title">Guest Information</h3>
+          <div class="field-grid">
+            <label class="field">
+              <span>Guest Name *</span>
+              <input type="text" formControlName="guest" placeholder="Full name" />
+              <small>{{ errorMessage('booking', 'guest') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Email *</span>
+              <input type="email" formControlName="email" placeholder="guest@email.com" />
+              <small>{{ errorMessage('booking', 'email') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Phone Number *</span>
+              <input type="text" formControlName="phone" placeholder="+1 (555) 000-0000" />
+              <small>{{ errorMessage('booking', 'phone') }}</small>
+            </label>
+
+            <label class="field">
+              <span>ID/Passport Number</span>
+              <input type="text" formControlName="idNumber" placeholder="ID or passport number" />
+              <small>{{ errorMessage('booking', 'idNumber') }}</small>
+            </label>
+          </div>
+
+          <h3 class="modal-section-title">Booking Details</h3>
+          <div class="field-grid">
+            <label class="field">
+              <span>Check-in Date *</span>
+              <input type="date" formControlName="checkIn" />
+              <small>{{ errorMessage('booking', 'checkIn') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Check-out Date *</span>
+              <input type="date" formControlName="checkOut" />
+              <small>{{ errorMessage('booking', 'checkOut') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Room Type *</span>
+              <select formControlName="roomType">
+                <option value="">Select room type</option>
+                @for (type of roomTypes; track type) {
+                  <option [value]="type">{{ type }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'roomType') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Room Number *</span>
+              <select formControlName="room">
+                <option value="">Choose type first</option>
+                @for (room of rooms; track room.number) {
+                  <option [value]="room.number">{{ room.number }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'room') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Adults *</span>
+              <select formControlName="adults">
+                @for (adult of adultOptions; track adult) {
+                  <option [value]="adult">{{ adult }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'adults') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Children</span>
+              <select formControlName="children">
+                @for (child of childrenOptions; track child) {
+                  <option [value]="child">{{ child }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'children') }}</small>
+            </label>
+          </div>
+
+          <h3 class="modal-section-title">Payment & Notes</h3>
+          <div class="field-grid">
+            <label class="field">
+              <span>Payment Method</span>
+              <select formControlName="payment">
+                @for (status of paymentStatusOptions; track status) {
+                  <option [value]="status">{{ getPaymentLabel(status) }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'payment') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Booking Source</span>
+              <select formControlName="source">
+                <option value="">Select source</option>
+                @for (source of bookingSources; track source) {
+                  <option [value]="source">{{ source }}</option>
+                }
+              </select>
+              <small>{{ errorMessage('booking', 'source') }}</small>
+            </label>
+
+            <label class="field field-wide">
+              <span>Amount *</span>
+              <input type="text" formControlName="amount" placeholder="₹600" />
+              <small>{{ errorMessage('booking', 'amount') }}</small>
+            </label>
+
+            <label class="field field-wide">
+              <span>Notes *</span>
+              <textarea formControlName="notes" rows="4" placeholder="Special requests or booking notes"></textarea>
+              <small>{{ errorMessage('booking', 'notes') }}</small>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="secondary-action" (click)="setPanel(null)">Cancel</button>
+            <button type="submit" class="primary-action">Create Booking</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  @if (currentView === 'grid') {
+    <section class="room-grid">
+      @for (room of filteredRooms; track room.number) {
+        <article class="room-card">
+          <div class="room-card-top">
+            <div class="room-icon">
+              <i class="fa fa-bed"></i>
+            </div>
+            <div class="room-title">
+              <strong>{{ room.number }}</strong>
+              <span>{{ room.label }}</span>
+            </div>
+            <span class="status-pill" [ngClass]="room.status">{{ room.status }}</span>
+          </div>
+
+          <div class="room-meta">
+            <div>
+              <span>Floor</span>
+              <strong>{{ room.floor }}</strong>
+            </div>
+            <div>
+              <span>Rate</span>
+              <strong>{{ room.rate }}</strong>
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  @if (currentView === 'calendar') {
+    <section class="calendar-card">
+      <div class="calendar-header">
+        <div>
+          <h2>{{ selectedMonth }}</h2>
+          <p>Room availability and booking blocks.</p>
+        </div>
+      </div>
+
+      <div class="calendar-weekdays">
+        <span>Sun</span>
+        <span>Mon</span>
+        <span>Tue</span>
+        <span>Wed</span>
+        <span>Thu</span>
+        <span>Fri</span>
+        <span>Sat</span>
+      </div>
+
+      <div class="calendar-grid">
+        @for (cell of calendarGrid; track $index) {
+          <div class="calendar-cell" [class.outside]="!cell.inMonth">
+            <span class="calendar-day">{{ cell.day }}</span>
+            @if (cell.bookings > 0) {
+              <span class="calendar-badge">{{ cell.bookings }} booking{{ cell.bookings > 1 ? 's' : '' }}</span>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (currentView === 'bookings') {
+    <section class="booking-toolbar">
+      <label class="search-box">
+        <i class="fa fa-search"></i>
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          [ngModelOptions]="{ standalone: true }"
+          placeholder="Search bookings..."
+        />
+      </label>
+
+      <div class="date-filters">
+        <button type="button" [class.active]="bookingScope === 'all'" (click)="bookingScope = 'all'">All</button>
+        <button type="button" [class.active]="bookingScope === 'today'" (click)="bookingScope = 'today'">Today</button>
+        <button type="button" [class.active]="bookingScope === 'custom'" (click)="bookingScope = 'custom'">Custom Date</button>
+      </div>
+
+      <label class="status-filter">
+        <select [(ngModel)]="statusFilter" [ngModelOptions]="{ standalone: true }">
+          <option>All Status</option>
+          <option>Confirmed</option>
+          <option>Checked-Out</option>
+          <option>Cancelled</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="booking-table-card">
+      <div class="table-responsive">
+        <table class="booking-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Guest</th>
+              <th>Room</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredBookings; track row.guest + row.checkIn + row.room) {
+              <tr>
+                <td>
+                  <div class="booking-id">
+                    <strong>{{ row.guest }}</strong>
+                    <span>{{ row.email }}</span>
+                  </div>
+                </td>
+                <td>{{ row.guest }}</td>
+                <td>{{ row.room }}</td>
+                <td>{{ row.checkIn }}</td>
+                <td>{{ row.checkOut }}</td>
+                <td><span class="status-pill" [ngClass]="row.status">{{ getStatusLabel(row.status) }}</span></td>
+                <td><span class="payment-pill" [ngClass]="row.payment">{{ getPaymentLabel(row.payment) }}</span></td>
+                <td>{{ row.amount }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span>Showing 1 to {{ filteredBookings.length }} of {{ filteredBookings.length }} results</span>
+      </div>
+    </section>
+  }
+</div>

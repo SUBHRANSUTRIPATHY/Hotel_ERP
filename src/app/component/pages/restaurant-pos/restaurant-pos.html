@@ -1,0 +1,285 @@
+<div class="restaurant-pos-page">
+  <section class="page-hero">
+    <div class="hero-copy">
+      <h1>Restaurant &amp; POS</h1>
+      <p>Process orders and manage tables</p>
+    </div>
+
+    <div class="hero-actions">
+      <label class="search-box">
+        <i class="fa fa-search"></i>
+        <input type="search" [(ngModel)]="searchTerm" [ngModelOptions]="{ standalone: true }" placeholder="Search menu..." />
+      </label>
+
+      <button type="button" class="outline-button" (click)="setPanel('import')">
+        <i class="fa fa-upload"></i>
+        <span>Import Menu</span>
+      </button>
+
+      <button type="button" class="primary-button" (click)="setPanel('menu')">
+        <i class="fa fa-plus"></i>
+        <span>Add Menu Item</span>
+      </button>
+
+      <button type="button" class="icon-button" (click)="setPanel('settings')" aria-label="POS settings">
+        <i class="fa fa-gear"></i>
+      </button>
+    </div>
+  </section>
+
+  <section class="content-shell">
+    <div class="menu-column">
+      <div class="menu-scroll-area">
+        <div class="category-strip" aria-label="Menu categories">
+        @for (category of categories; track category) {
+          <button
+            type="button"
+            class="category-pill"
+            [class.active]="activeCategory === category"
+            (click)="setCategory(category)"
+          >
+            {{ category }}
+          </button>
+        }
+        </div>
+
+        <div class="menu-grid">
+        @for (item of pagedMenuItems; track item.id) {
+          <button type="button" class="menu-card" (click)="addToOrder(item)">
+            <div class="menu-icon">
+              <i class="fa" [ngClass]="getMenuIconClass(item.icon)"></i>
+            </div>
+            <strong>{{ item.name }}</strong>
+            <span class="menu-category">{{ item.category }}</span>
+            <span class="menu-price">₹{{ item.price | number }}</span>
+          </button>
+        }
+        </div>
+      </div>
+
+      <div class="table-footer">
+        <span>{{ rowsRangeLabel }}</span>
+
+        <div class="pagination-panel">
+          <label class="rows-selector">
+            <span>Rows per page:</span>
+            <select [(ngModel)]="rowsPerPage" [ngModelOptions]="{ standalone: true }" (change)="onRowsPerPageChange()">
+              @for (option of rowsPerPageOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="page-buttons">
+            <button type="button" (click)="goToPage(1)" [disabled]="currentPage === 1">&laquo;</button>
+            <button type="button" (click)="previousPage()" [disabled]="currentPage === 1">&lsaquo;</button>
+            @for (page of paginationPages; track page) {
+              <button type="button" [class.active]="page === currentPage" (click)="goToPage(page)">{{ page }}</button>
+            }
+            <button type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">&rsaquo;</button>
+            <button type="button" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">&raquo;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="order-column">
+      <div class="order-card">
+        <div class="order-header">
+          <div class="order-title">
+            <i class="fa fa-cart-shopping"></i>
+            <strong>Current Order</strong>
+          </div>
+          <span class="item-count">{{ cartCount }} items</span>
+        </div>
+
+        <div class="table-select">
+          <span>Select Table</span>
+          <div class="table-pills">
+            @for (table of tableOptions; track table) {
+              <button type="button" class="table-pill" [class.active]="selectedTable === table" (click)="selectedTable = table">
+                {{ table }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="order-list">
+          @for (item of cartItems; track item.id) {
+            <div class="order-item">
+              <div class="order-item-copy">
+                <strong>{{ item.name }}</strong>
+                <span>₹{{ item.price }} each</span>
+              </div>
+
+              <div class="quantity-controls">
+                <button type="button" (click)="decreaseQuantity(item)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" (click)="increaseQuantity(item)">+</button>
+              </div>
+
+              <button type="button" class="remove-button" (click)="removeItem(item.id)" aria-label="Remove item">
+                ×
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="totals">
+          <div class="total-line">
+            <span>Subtotal</span>
+            <strong>₹{{ subtotal | number }}</strong>
+          </div>
+          <div class="total-line">
+            <span>Tax ({{ taxRate }}%)</span>
+            <strong>₹{{ taxAmount | number }}</strong>
+          </div>
+          <div class="total-line">
+            <span>Service</span>
+            <strong>₹{{ serviceAmount | number }}</strong>
+          </div>
+          <div class="grand-total">
+            <span>Total</span>
+            <strong>₹{{ total | number }}</strong>
+          </div>
+        </div>
+
+        <div class="checkout-actions">
+          <button type="button" class="secondary-button" (click)="postToRoom()">
+            <i class="fa fa-bed"></i>
+            <span>Post to Room</span>
+          </button>
+          <button type="button" class="checkout-button" (click)="payNow()">
+            <span>Pay Now</span>
+          </button>
+        </div>
+
+        @if (orderMessage) {
+          <p class="feedback-message">{{ orderMessage }}</p>
+        }
+      </div>
+    </aside>
+  </section>
+
+  @if (activePanel) {
+    <div class="modal-backdrop" (click)="setPanel(null)"></div>
+    <section class="modal-shell" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>
+            @if (activePanel === 'menu') {
+              Add New Menu Item
+            } @else if (activePanel === 'import') {
+              Import Menu
+            } @else {
+              POS Settings
+            }
+          </h2>
+          <p>
+            @if (activePanel === 'menu') {
+              Create a new item for the restaurant menu.
+            } @else if (activePanel === 'import') {
+              Import a menu file or source into the system.
+            } @else {
+              Adjust tax and service charge values.
+            }
+          </p>
+        </div>
+        <button type="button" class="close-button" (click)="setPanel(null)">×</button>
+      </div>
+
+      @if (activePanel === 'menu') {
+        <form class="modal-form" [formGroup]="menuForm" (ngSubmit)="saveMenuItem()">
+          <div class="field-grid">
+            <label class="field">
+              <span>Item Name *</span>
+              <input type="text" formControlName="name" placeholder="e.g., Chicken Burger" />
+              <small>{{ getErrorMessage('menu', 'name') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Category *</span>
+              <select formControlName="category">
+                <option value="">Select category</option>
+                @for (category of categories.slice(1); track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select>
+              <small>{{ getErrorMessage('menu', 'category') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Price *</span>
+              <input type="number" formControlName="price" placeholder="e.g., 150" />
+              <small>{{ getErrorMessage('menu', 'price') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Icon *</span>
+              <select formControlName="icon">
+                <option value="utensils">Utensils</option>
+                <option value="burger">Burger</option>
+                <option value="salad">Salad</option>
+                <option value="cake">Cake</option>
+                <option value="wine-glass">Wine Glass</option>
+                <option value="coffee">Coffee</option>
+              </select>
+              <small>{{ getErrorMessage('menu', 'icon') }}</small>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" (click)="setPanel(null)">Cancel</button>
+            <button type="submit" class="checkout-button">Save Item</button>
+          </div>
+        </form>
+      }
+
+      @if (activePanel === 'import') {
+        <form class="modal-form" [formGroup]="importForm" (ngSubmit)="importMenu()">
+          <div class="field-grid">
+            <label class="field field-wide">
+              <span>Import Source *</span>
+              <input type="text" formControlName="source" placeholder="CSV, Excel, URL, or POS export" />
+              <small>{{ getErrorMessage('import', 'source') }}</small>
+            </label>
+
+            <label class="field field-wide">
+              <span>File / Reference *</span>
+              <input type="text" formControlName="fileName" placeholder="menu.csv" />
+              <small>{{ getErrorMessage('import', 'fileName') }}</small>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" (click)="setPanel(null)">Cancel</button>
+            <button type="submit" class="checkout-button">Import Menu</button>
+          </div>
+        </form>
+      }
+
+      @if (activePanel === 'settings') {
+        <form class="modal-form" [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
+          <div class="field-grid">
+            <label class="field">
+              <span>Tax Rate (%)</span>
+              <input type="number" formControlName="taxRate" />
+              <small>{{ getErrorMessage('settings', 'taxRate') }}</small>
+            </label>
+
+            <label class="field">
+              <span>Service Charge (%)</span>
+              <input type="number" formControlName="serviceCharge" />
+              <small>{{ getErrorMessage('settings', 'serviceCharge') }}</small>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" (click)="setPanel(null)">Cancel</button>
+            <button type="submit" class="checkout-button">Save Settings</button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+</div>

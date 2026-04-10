@@ -1,0 +1,80 @@
+:host-context(body.dark-only) .sidebar-wrapper {
+  background: linear-gradient(180deg, #1f2937 0%, #0f172a 55%, #111827 100%);
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+:host-context(body.dark-only) .sidebar-main {
+  background: transparent;
+}
+
+:host-context(body.dark-only) .sidebar-links {
+  background: transparent;
+}
+
+:host-context(body.dark-only) .sidebar-list > a,
+:host-context(body.dark-only) .sidebar-main-title h6,
+:host-context(body.dark-only) .sidebar-list .submenu-title {
+  color: #e5e7eb;
+}
+
+:host-context(body.dark-only) .sidebar-list > a:hover,
+:host-context(body.dark-only) .sidebar-list > a.active,
+:host-context(body.dark-only) .sidebar-list > a.router-link-active {
+  background: rgba(59, 130, 246, 0.16);
+  color: #ffffff;
+}
+
+:host-context(body.dark-only) .sidebar-list .according-menu i,
+:host-context(body.dark-only) .sidebar-list app-feathericon {
+  color: #cbd5e1;
+}
+
+:host-context(body.dark-only) .page-body :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    strong,
+    small,
+    label,
+    a,
+    button,
+    td,
+    th,
+    li,
+    dt,
+    dd,
+    legend,
+    option
+  ) {
+  color: #ffffff;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 1),
+    0 0 3px rgba(255, 255, 255, 0.85),
+    0 0 8px rgba(125, 211, 252, 0.35),
+    0 0 14px rgba(59, 130, 246, 0.18);
+}
+
+:host-context(body.dark-only) .page-body :is(input, select, textarea) {
+  color: #ffffff;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 1),
+    0 0 3px rgba(255, 255, 255, 0.85),
+    0 0 8px rgba(125, 211, 252, 0.28);
+}
+
+:host-context(body.dark-only) .page-body :is(input, select, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+:host-context(body.dark-only) .page-body :is(.badge, .pill, .chip, .status-pill, .payment-pill) {
+  color: #ffffff;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 1),
+    0 0 3px rgba(255, 255, 255, 0.85),
+    0 0 8px rgba(125, 211, 252, 0.3);
+}
